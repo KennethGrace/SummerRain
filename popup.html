@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>SummerRain</h1>
+    <span id="status" class="status">connecting…</span>
+  </header>
+
+  <div id="context-bar" class="context-bar hidden">
+    <span id="ctx-org" class="ctx-pill"></span>
+    <span id="ctx-site" class="ctx-pill"></span>
+    <span id="ctx-device" class="ctx-pill"></span>
+  </div>
+
+  <main id="content">
+    <div id="empty-state" class="empty-state">
+      <p>Navigate to a switch detail page in Mist to get started.</p>
+    </div>
+    <div id="tree-container" class="tree-container hidden"></div>
+  </main>
+
+  <footer>
+    <button id="btn-refresh" class="btn" disabled>Refresh</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
