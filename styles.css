@@ -190,3 +190,64 @@ footer {
 
 /* --- Utilities --- */
 .hidden { display: none !important; }
+
+/* --- Shell history --- */
+.shell-commands {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.shell-cmd-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+  border-radius: 3px;
+}
+
+.shell-cmd-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.shell-cmd-text {
+  flex: 1;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+}
+
+.btn-copy {
+  font-family: inherit;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.1s, border-color 0.1s;
+}
+
+.btn-copy:hover {
+  color: var(--text);
+  border-color: var(--accent-2);
+}
+
+.shell-empty {
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+
+/* footer gap when multiple buttons */
+footer {
+  gap: 8px;
+}

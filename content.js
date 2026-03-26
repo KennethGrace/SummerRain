@@ -55,6 +55,16 @@ function getPageContext() {
     }
   }
 
+  // Shell pages use query params instead of hash routing
+  if (window.location.pathname.endsWith('shell.html')) {
+    const shellParams = new URLSearchParams(window.location.search);
+    ctx.view = 'shell';
+    ctx.deviceName = shellParams.get('deviceName') || '';
+    ctx.deviceId   = shellParams.get('deviceId')   || '';
+    ctx.siteId     = shellParams.get('siteId')      || '';
+    ctx.deviceType = shellParams.get('deviceType')  || '';
+  }
+
   return ctx;
 }
 
@@ -113,6 +123,18 @@ const VIEW_LABELS = {
 
 /** Fetch device name and update the tab title */
 async function updateTabTitle() {
+  // Shell pages have deviceName in the URL — no API call needed
+  if (window.location.pathname.endsWith('shell.html')) {
+    const shellParams = new URLSearchParams(window.location.search);
+    const name = shellParams.get('deviceName');
+    const type = shellParams.get('deviceType') || '';
+    if (name) {
+      const typeLabel = type === 'junos' ? 'JunOS Shell' : 'Shell';
+      setTabTitle(`${name} · ${typeLabel}`);
+    }
+    return;
+  }
+
   const ctx = getPageContext();
 
   if (!ctx.deviceId || !ctx.siteId) {
@@ -177,3 +199,40 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true; // async
   }
 });
+
+// ─── Shell command history ───
+
+const HISTORY_MAX = 100;
+
+if (window.location.pathname.endsWith('shell.html')) {
+  const shellParams = new URLSearchParams(window.location.search);
+  const deviceName = shellParams.get('deviceName') || 'unknown';
+  let buffer = '';
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      const cmd = buffer.trim();
+      if (cmd) {
+        const key = `shellHistory_${deviceName}`;
+        chrome.storage.local.get(key, (result) => {
+          const history = result[key] || [];
+          if (history.length === 0 || history[0].command !== cmd) {
+            history.unshift({ command: cmd, ts: Date.now() });
+            if (history.length > HISTORY_MAX) history.length = HISTORY_MAX;
+            chrome.storage.local.set({ [key]: history });
+          }
+        });
+        console.debug('SummerRain: captured →', cmd);
+      }
+      buffer = '';
+    } else if (event.key === 'Backspace') {
+      buffer = buffer.slice(0, -1);
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey) {
+      buffer += event.key;
+    } else if (event.ctrlKey && (event.key === 'c' || event.key === 'C')) {
+      buffer = '';
+    }
+  }, { capture: true });
+
+  console.log('SummerRain: shell capture active for', deviceName);
+}

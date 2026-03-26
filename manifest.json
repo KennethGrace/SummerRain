@@ -3,7 +3,7 @@
   "name": "SummerRain",
   "version": "0.1.0",
   "description": "Overlay tools for Juniper Mist network management",
-  "permissions": ["activeTab"],
+  "permissions": ["activeTab", "storage"],
   "host_permissions": [
     "https://manage.mist.com/*",
     "https://manage.ac2.mist.com/*",
@@ -44,6 +44,18 @@
       ],
       "js": ["content.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://manage.mist.com/admin/shell.html*",
+        "https://manage.ac2.mist.com/admin/shell.html*",
+        "https://manage.ac5.mist.com/admin/shell.html*",
+        "https://manage.gc1.mist.com/admin/shell.html*",
+        "https://manage.gc2.mist.com/admin/shell.html*"
+      ],
+      "js": ["shell-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
     }
   ]
 }

@@ -90,6 +90,72 @@ async function apiCall(endpoint) {
   return result.data;
 }
 
+// ─── Shell history ───
+
+const HISTORY_MAX_DISPLAY = 100;
+
+async function loadShellHistory(ctx) {
+  const key = `shellHistory_${ctx.deviceName}`;
+
+  return new Promise((resolve) => {
+    chrome.storage.local.get(key, (result) => {
+      const history = result[key] || [];
+      renderShellHistory(ctx, history, key);
+      const typeLabel = ctx.deviceType === 'junos' ? 'JunOS' : (ctx.deviceType || 'Shell');
+      setStatus(`${ctx.deviceName} · ${typeLabel}`, 'ok');
+      resolve();
+    });
+  });
+}
+
+function renderShellHistory(ctx, history, storageKey) {
+  $('#tree-container').classList.add('hidden');
+  $('#empty-state').classList.add('hidden');
+
+  const container = $('#shell-history');
+  const commandsEl = $('#shell-commands');
+  container.classList.remove('hidden');
+
+  const clearBtn = $('#btn-clear-history');
+  clearBtn.classList.remove('hidden');
+  clearBtn.onclick = () => {
+    chrome.storage.local.remove(storageKey, () => {
+      renderShellHistory(ctx, [], storageKey);
+      setStatus(`${ctx.deviceName} · cleared`, 'ok');
+    });
+  };
+
+  if (history.length === 0) {
+    commandsEl.innerHTML = '<p class="shell-empty">No commands recorded yet for this device.<br>Type something in the shell!</p>';
+    return;
+  }
+
+  commandsEl.innerHTML = '';
+  for (const entry of history) {
+    const row = document.createElement('div');
+    row.className = 'shell-cmd-row';
+
+    const cmdEl = document.createElement('span');
+    cmdEl.className = 'shell-cmd-text';
+    cmdEl.textContent = entry.command;
+    cmdEl.title = entry.command;
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'btn-copy';
+    copyBtn.textContent = 'copy';
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(entry.command).then(() => {
+        copyBtn.textContent = 'ok!';
+        setTimeout(() => { copyBtn.textContent = 'copy'; }, 1200);
+      });
+    });
+
+    row.appendChild(cmdEl);
+    row.appendChild(copyBtn);
+    commandsEl.appendChild(row);
+  }
+}
+
 // ─── UI helpers ───
 
 const $ = (sel) => document.querySelector(sel);
@@ -224,6 +290,11 @@ async function load() {
   }
 
   showContextBar(ctx);
+
+  if (ctx.view === 'shell') {
+    await loadShellHistory(ctx);
+    return;
+  }
 
   if (!ctx.deviceId || !ctx.siteId) {
     setStatus('ready — navigate to a device', 'ok');
