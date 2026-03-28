@@ -6,9 +6,10 @@ A Chrome extension that provides an overlay UI for [Juniper Mist](https://www.ju
 
 ## Features
 
-- **Smart Tab Titles** — Replaces Mist's generic org-name tab titles with `"DeviceName · Switch"` or `"DeviceName · WAN Edge"` so you can actually tell your tabs apart
+- **Smart Tab Titles** — Replaces Mist's generic org-name tab titles with `"DeviceName · Switch"`, `"DeviceName · WAN Edge"`, or `"DeviceName · JunOS Shell"` so you can actually tell your tabs apart
 - **Port Configuration Tree** — Color-coded, collapsible popup view of switch port assignments grouped by usage category (AP, VoIP, IoT, management, etc.)
-- **Switch & WAN Edge support** — Works on switch and gateway detail pages
+- **Shell Command History** — Captures commands typed in Mist Remote Shell sessions and persists them per-device across page reloads and session drops. Open the popup on any shell tab to browse and copy previous commands.
+- **Switch, WAN Edge & Remote Shell support** — Works on device detail pages and `shell.html` sessions
 
 ## Installation
 
@@ -18,10 +19,21 @@ A Chrome extension that provides an overlay UI for [Juniper Mist](https://www.ju
 4. Click **Load unpacked** → select this folder
 5. Navigate to any device detail page in Mist — tab title updates automatically, click the extension icon for the popup
 
+## How to Use
+
+**Tab Titles** work automatically — navigate to any device detail page or Remote Shell session and the tab title updates on its own.
+
+**Port Tree** — Click the SummerRain extension icon while on a switch detail page. The popup shows port assignments grouped and color-coded by usage category. Click a group header to collapse/expand.
+
+**Shell Command History** — Open a Remote Shell session in Mist and type commands as usual. SummerRain captures every command you enter. Click the extension icon to see your history for that device, with copy buttons to recover commands after Mist inevitably kills your session. History is stored per-device (keyed by device name) and survives page reloads, session drops, and browser restarts. Up to 100 commands are retained per device. Consecutive duplicate commands are automatically deduplicated.
+
+> **Note:** Only freshly typed commands are captured. Commands recalled via arrow-up history or tab-completed fragments may not be recorded accurately.
+
 ## Architecture
 
 ```
 popup (the app) ←→ content script (session cookie + API proxy) ←→ Mist API
+                    content script (keydown capture)           ←→ chrome.storage.local
 ```
 
 No build system. No dependencies. Just files.
